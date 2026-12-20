@@ -100,6 +100,7 @@ function CallerArt() {
         stroke="#2bf59a"
       />
       <circle cx="400" cy="300" r="230" fill="#2bf59a" opacity="0.16" stroke="none" />
+      <path d="m292 190-22-130 96 62ZM508 190l22-130-96 62Z" fill="#2b2350" />
       <path
         d="M150 600c10-150 90-190 150-210C270 160 340 90 400 90s130 70 100 300c60 20 140 60 150 210Z"
         fill="#2b2350"

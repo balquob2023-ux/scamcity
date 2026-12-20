@@ -1,3 +1,5 @@
+import type { CSSProperties } from "react";
+
 const OUTLINE = "#0b0a1a";
 const WINDOW_COLORS = ["#ffe08a", "#ffb84d", "#8df3ff", "#ff9ed2"];
 
@@ -90,7 +92,10 @@ type NeonSignProps = {
 
 function NeonSign({ x, y, width, color, children }: NeonSignProps) {
   return (
-    <g>
+    <g
+      className="neon-flicker"
+      style={{ "--flicker-delay": `${-(x % 5)}s` } as CSSProperties}
+    >
       <rect
         x={x - 8}
         y={y - 8}

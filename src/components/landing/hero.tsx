@@ -6,12 +6,14 @@ import {
   useScroll,
   useTransform,
 } from "motion/react";
-import { useRef, type ReactNode } from "react";
+import { useRef, type CSSProperties, type ReactNode } from "react";
+import { Chase } from "@/components/landing/chase";
 import { Owl } from "@/components/owl";
 
-// The word lives in a 1000x500 box. The camera flies into the alef, so this
+// The word's drawing area, with room above and below it. The camera flies into the alef, so this
 // point must stay inside that letter.
-const BOX = { width: 1000, height: 500 };
+const BOX = { x: 0, y: -75, width: 1000, height: 660 };
+const CENTER = { x: BOX.x + BOX.width / 2, y: BOX.y + BOX.height / 2 };
 const ALEF = { x: 821, y: 220 };
 const MAX_ZOOM = 24;
 
@@ -24,8 +26,8 @@ function zoomTransform(progress: number) {
   const zoom = Math.min(progress / 0.6, 1);
   const scale = MAX_ZOOM ** zoom;
   const pull = 1 - (1 - zoom) ** 3;
-  const x = ALEF.x + (BOX.width / 2 - ALEF.x) * pull;
-  const y = ALEF.y + (BOX.height / 2 - ALEF.y) * pull;
+  const x = ALEF.x + (CENTER.x - ALEF.x) * pull;
+  const y = ALEF.y + (CENTER.y - ALEF.y) * pull;
   return `translate(${x} ${y}) scale(${scale}) translate(${-ALEF.x} ${-ALEF.y})`;
 }
 
@@ -44,6 +46,10 @@ export function Hero({ city }: { city: ReactNode }) {
 
   const cityScale = useTransform(scrollYProgress, [0, 0.7], [1.3, 1]);
   const introOpacity = useTransform(scrollYProgress, [0, 0.12], [1, 0]);
+  const nightOpacity = useTransform(scrollYProgress, [0, 0.14], [0.92, 0]);
+  const introVisibility = useTransform(introOpacity, (opacity) =>
+    opacity === 0 ? "hidden" : "visible",
+  );
   const wallOpacity = useTransform(scrollYProgress, [0.55, 0.62], [1, 0]);
   const arrivalOpacity = useTransform(scrollYProgress, [0.55, 0.68], [0, 1]);
   const arrivalY = useTransform(scrollYProgress, [0.55, 0.75], ["40%", "0%"]);
@@ -57,6 +63,12 @@ export function Hero({ city }: { city: ReactNode }) {
         >
           {city}
         </motion.div>
+
+        {/* Keeps the word dark and readable until the camera moves in */}
+        <motion.div
+          className="absolute inset-0 bg-night motion-reduce:hidden"
+          style={{ opacity: nightOpacity }}
+        />
 
         <motion.div
           className="absolute inset-x-0 bottom-0 bg-linear-to-t from-night via-night/25 to-transparent pt-24 motion-reduce:transform-none! motion-reduce:opacity-100!"
@@ -80,17 +92,18 @@ export function Hero({ city }: { city: ReactNode }) {
           </div>
         </motion.div>
 
-        {/* Dark wall with the word cut out of it */}
+        {/* Yellow wall with the word cut out of it. It is oversized so the
+            shake never shows its edges. */}
         <motion.div
           className="pointer-events-none absolute inset-0 motion-reduce:hidden"
           style={{ opacity: wallOpacity }}
         >
-          <svg className="h-full w-full" aria-hidden="true">
+          <svg className="chase-shake h-full w-full overflow-visible" aria-hidden="true">
             <defs>
-              <mask id="hero-word">
-                <rect width="100%" height="100%" fill="#fff" />
+              <mask id="hero-word" x="-5%" y="-5%" width="110%" height="110%">
+                <rect x="-5%" y="-5%" width="110%" height="110%" fill="#fff" />
                 <svg
-                  viewBox={`0 0 ${BOX.width} ${BOX.height}`}
+                  viewBox={`${BOX.x} ${BOX.y} ${BOX.width} ${BOX.height}`}
                   width="100%"
                   height="100%"
                   overflow="visible"
@@ -102,24 +115,39 @@ export function Hero({ city }: { city: ReactNode }) {
               </mask>
             </defs>
             <rect
-              width="100%"
-              height="100%"
-              className="fill-night"
+              x="-5%"
+              y="-5%"
+              width="110%"
+              height="110%"
+              className="fill-warning"
               mask="url(#hero-word)"
             />
           </svg>
         </motion.div>
 
         <motion.div
-          className="pointer-events-none absolute inset-0 flex flex-col items-center justify-between px-6 py-8 text-center motion-reduce:hidden"
-          style={{ opacity: introOpacity }}
+          className="pointer-events-none absolute inset-0 flex flex-col items-center justify-between px-6 py-6 text-center text-night motion-reduce:hidden"
+          style={{ opacity: introOpacity, visibility: introVisibility }}
         >
-          <p className="font-display text-3xl">ScamCity</p>
+          <p className="font-display text-5xl leading-none" dir="ltr">
+            <span className="sr-only">ScamCity</span>
+            {[..."ScamCity"].map((letter, index) => (
+              <span
+                key={index}
+                aria-hidden="true"
+                className="brand-letter"
+                style={{ "--i": index } as CSSProperties}
+              >
+                {letter}
+              </span>
+            ))}
+          </p>
+          <Chase />
           <div>
             <p className="font-display text-3xl sm:text-5xl">
               في هالمدينة، كل رسالة ممكن تكون فخ
             </p>
-            <p className="mt-5 animate-bounce text-lg text-warning">
+            <p className="mt-3 animate-bounce text-lg font-bold">
               انزل تحت وادخل ↓
             </p>
           </div>

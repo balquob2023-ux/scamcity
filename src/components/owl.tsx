@@ -3,7 +3,7 @@
 import { motion, useMotionValue, useSpring } from "motion/react";
 import { useEffect, useRef } from "react";
 
-export type OwlMood = "welcome" | "warn" | "celebrate";
+export type OwlMood = "welcome" | "warn" | "celebrate" | "chase";
 
 const OUTLINE = "#0b0a1a";
 const FEATHER = "#8d78ff";
@@ -16,12 +16,20 @@ const WING_ANGLES: Record<OwlMood, { left: number; right: number }> = {
   welcome: { left: 58, right: -135 },
   warn: { left: 75, right: -95 },
   celebrate: { left: 140, right: -140 },
+  // The left wing is animated by .owl-swing in chase.css
+  chase: { left: 0, right: -50 },
+};
+
+const LEFT_WING_CLASS: Partial<Record<OwlMood, string>> = {
+  celebrate: "owl-flap",
+  chase: "owl-swing",
 };
 
 const LABELS: Record<OwlMood, string> = {
   welcome: "بومة المحققة ترحب فيك",
   warn: "بومة المحققة تحذرك",
   celebrate: "بومة المحققة تحتفل",
+  chase: "بومة المحققة تطارد المحتال",
 };
 
 /** Detective owl mascot. Her pupils follow the pointer. */
@@ -71,11 +79,21 @@ export function Owl({
         strokeLinecap="round"
       >
         {/* Feet */}
-        <path
-          d="M105 338v18m-16 0h32M195 338v18m-16 0h32"
-          stroke="#ff9d2e"
-          strokeWidth={11}
-        />
+        {[105, 195].map((x, index) => (
+          <g key={x} transform={`translate(${x} 318)`}>
+            <path
+              className={
+                mood === "chase"
+                  ? `run-leg ${index ? "run-leg-delayed" : ""}`
+                  : undefined
+              }
+              d="M0 0v38m-16 0h32"
+              fill="none"
+              stroke="#ff9d2e"
+              strokeWidth={11}
+            />
+          </g>
+        ))}
 
         {/* Ear tufts and body */}
         <path
@@ -102,7 +120,7 @@ export function Owl({
 
         {/* Wings */}
         <g transform={`translate(58 236) rotate(${wings.left})`}>
-          <g className={mood === "celebrate" ? "owl-flap" : undefined}>
+          <g className={LEFT_WING_CLASS[mood]}>
             <path d="M-20-6C-32 40-18 86 2 94c22-10 32-52 20-100Z" fill={COAT} />
             <path
               d="M-18 60c-2 24 8 42 20 46 12-6 20-24 19-46Z"
@@ -120,7 +138,13 @@ export function Owl({
           </g>
         </g>
         <g transform={`translate(242 236) rotate(${wings.right})`}>
-          <g className={mood === "warn" ? undefined : "owl-wave"}>
+          <g
+            className={
+              mood === "welcome" || mood === "celebrate"
+                ? "owl-wave"
+                : undefined
+            }
+          >
             <path d="M-22-6C-32 40-18 86 2 94c22-10 32-52 20-100Z" fill={COAT} />
             <path
               d="M-20 60c-12 22-12 34-4 36 6 0 8-6 10-10-2 18 2 28 10 28s12-10 10-28c4 10 10 14 16 10 6-6 2-22-2-36Z"
@@ -155,7 +179,7 @@ export function Owl({
           <circle cx="196" cy="160" r="43" />
         </g>
         <path d="m150 172-17 15 17 25 17-25Z" fill="#ff9d2e" />
-        {mood === "warn" && (
+        {(mood === "warn" || mood === "chase") && (
           <path d="m68 112 58 26M232 112l-58 26" strokeWidth={14} />
         )}
 
