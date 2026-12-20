@@ -7,6 +7,5 @@ export const metadata: Metadata = {
 };
 
 export default function CityPage() {
-  // Scores arrive with accounts in phase 4; until then everyone starts at zero.
-  return <CityMap points={0} />;
+  return <CityMap />;
 }

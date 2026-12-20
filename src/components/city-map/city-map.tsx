@@ -7,9 +7,12 @@ import { DistrictBuilding } from "@/components/district-building";
 import { Fox } from "@/components/fox";
 import { Owl } from "@/components/owl";
 import { DISTRICTS } from "@/lib/districts";
+import { usePoints } from "@/lib/progress";
+import { SCENARIOS } from "@/lib/scenarios";
 import "./city-map.css";
 
-export function CityMap({ points }: { points: number }) {
+export function CityMap() {
+  const points = usePoints();
   const [selectedIndex, setSelectedIndex] = useState(0);
   const selected = DISTRICTS[selectedIndex];
   const missingPoints = selected.pointsToUnlock - points;
@@ -80,9 +83,18 @@ export function CityMap({ points }: { points: number }) {
                 : selected.briefing}
             </p>
           </div>
-          <p className="w-fit shrink-0 rounded-xl border-4 border-night px-5 py-1 font-display text-xl sm:text-2xl">
-            {missingPoints > 0 ? "مسكر" : "القضايا تفتح قريباً"}
-          </p>
+          {missingPoints <= 0 && SCENARIOS[selected.id] ? (
+            <Link
+              href={`/city/${selected.id}`}
+              className="comic-button shrink-0 bg-safe text-center"
+            >
+              ابدأ التحقيق
+            </Link>
+          ) : (
+            <p className="w-fit shrink-0 rounded-xl border-4 border-night px-5 py-1 font-display text-xl sm:text-2xl">
+              {missingPoints > 0 ? "مسكر" : "القضايا تفتح قريباً"}
+            </p>
+          )}
         </div>
       </section>
     </main>

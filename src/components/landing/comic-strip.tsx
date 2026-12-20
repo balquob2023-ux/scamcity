@@ -207,7 +207,7 @@ export function ComicStrip() {
             <ol className="flex gap-5 px-8">
               <Panel
                 caption="٩:١٤ الصبح"
-                bubble="شحنتك معلقة! ادفع 3 دراهم"
+                bubble="شحنتك معلقة! ادفع 1.500 د.ب"
                 bubbleClassName="top-[10%] left-[4%] max-w-[42%]"
               >
                 <MessageArt />
