@@ -191,6 +191,65 @@
   }
 }
 
+.case-shop {
+  padding: 0.8rem 0.8rem 1rem;
+
+  .case-phone[data-tone] & {
+    padding-bottom: 5rem;
+  }
+}
+
+/* One inspectable fact about the shop */
+.case-row {
+  display: block;
+  width: 100%;
+  border: 3px solid transparent;
+  border-radius: 0.7rem;
+  padding: 0.15rem 0.6rem;
+  text-align: start;
+  font-weight: 500;
+  line-height: 1.6;
+
+  &:has(> .case-row-label) {
+    border-color: var(--color-night);
+    background: #fff;
+  }
+}
+
+button.case-row {
+  cursor: pointer;
+
+  &:hover {
+    border-color: var(--color-danger);
+  }
+
+  &:focus-visible {
+    outline: 4px solid #6a52e0;
+  }
+
+  &[aria-pressed="true"] {
+    border-color: var(--color-danger);
+    background: #ffd0d8;
+
+    &::after {
+      content: "أشك فيه" / "";
+      float: left;
+      border-radius: 99px;
+      background: var(--color-danger);
+      padding-inline: 0.6rem;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+  }
+}
+
+.case-row-label {
+  margin-inline-end: 0.4rem;
+  color: #5a4fa0;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
 /* Fox legs swing with --stride; he stands still here */
 .case-still {
   --stride: 0;

@@ -5,6 +5,7 @@ import { useState } from "react";
 import { CaseResults } from "@/components/case/case-results";
 import { PhoneCall } from "@/components/case/phone-call";
 import { PhoneMessage } from "@/components/case/phone-message";
+import { ShopPage } from "@/components/case/shop-page";
 import { Fox } from "@/components/fox";
 import { Owl } from "@/components/owl";
 import type { District } from "@/lib/districts";
@@ -21,6 +22,12 @@ function focusOnMount(element: HTMLElement | null) {
   element?.focus();
 }
 
+const QUESTIONS = {
+  message: "احتيال ولا حقيقي؟",
+  call: "تكمل ولا تسكّر؟",
+  shop: "تشتري ولا لا؟",
+};
+
 const VERDICT_TITLES = {
   message: {
     scam: { right: "كشفته!", wrong: "صادك ثعلوب!" },
@@ -29,6 +36,10 @@ const VERDICT_TITLES = {
   call: {
     scam: { right: "سكّرته في وجهه!", wrong: "صادك ثعلوب!" },
     real: { right: "صح، مكالمة عادية", wrong: "سكّرت على مكالمة صادقة" },
+  },
+  shop: {
+    scam: { right: "فلوسك في جيبك!", wrong: "صادك ثعلوب!" },
+    real: { right: "شراء موفق!", wrong: "هذا متجر صادق" },
   },
 };
 
@@ -49,11 +60,14 @@ export function CaseRunner({
   const [index, setIndex] = useState(0);
   // How many lines of the current call the player has listened to.
   const [heard, setHeard] = useState(0);
+  // Rows of the current shop the player marked as suspicious.
+  const [flagged, setFlagged] = useState<number[]>([]);
 
   const score = results.filter(Boolean).length * POINTS_PER_CASE;
   const scenario = scenarios[index];
   const answered = results.length > index;
-  const isCall = scenario?.kind === "call";
+  // Calls and shops have their buttons on the phone itself.
+  const playsOnPhone = scenario?.kind !== "message";
   const isLast = index === scenarios.length - 1;
 
   function answer(saysScam: boolean) {
@@ -67,16 +81,26 @@ export function CaseRunner({
     else answer(false);
   }
 
+  function toggleFlag(position: number) {
+    setFlagged(
+      flagged.includes(position)
+        ? flagged.filter((other) => other !== position)
+        : [...flagged, position],
+    );
+  }
+
   function next() {
     if (isLast) saveScore(district.id, score);
     setIndex(index + 1);
     setHeard(0);
+    setFlagged([]);
   }
 
   function restart() {
     setResults([]);
     setIndex(0);
     setHeard(0);
+    setFlagged([]);
   }
 
   return (
@@ -114,7 +138,17 @@ export function CaseRunner({
 
       {scenario ? (
         <div className="mx-auto grid w-full max-w-6xl flex-1 content-center items-center gap-8 px-5 py-8 md:grid-cols-2 md:gap-14">
-          {scenario.kind === "call" ? (
+          {scenario.kind === "shop" ? (
+            <ShopPage
+              key={scenario.id}
+              scenario={scenario}
+              flagged={flagged}
+              revealed={answered}
+              onToggle={toggleFlag}
+              onBuy={() => answer(false)}
+              onSkip={() => answer(true)}
+            />
+          ) : scenario.kind === "call" ? (
             <PhoneCall
               key={scenario.id}
               scenario={scenario}
@@ -136,13 +170,14 @@ export function CaseRunner({
               key={`${scenario.id}-verdict`}
               scenario={scenario}
               correct={results[index]}
+              flagged={flagged}
               nextLabel={isLast ? "شوف النتيجة" : "القضية الجاية"}
               onNext={next}
             />
           ) : (
             <section
               key={`${scenario.id}-question`}
-              className={isCall ? "order-first md:order-none" : undefined}
+              className={playsOnPhone ? "order-first md:order-none" : undefined}
             >
               <p className="font-display text-2xl text-warning">
                 القضية {index + 1} من {scenarios.length}
@@ -153,9 +188,14 @@ export function CaseRunner({
                 tabIndex={-1}
                 className="mt-4 font-display text-5xl leading-none outline-none sm:mt-6 sm:text-7xl"
               >
-                {isCall ? "تكمل ولا تسكّر؟" : "احتيال ولا حقيقي؟"}
+                {QUESTIONS[scenario.kind]}
               </h1>
-              {!isCall && (
+              {scenario.kind === "shop" && (
+                <p className="mt-3 text-lg font-bold text-warning">
+                  اضغط على أي شي تشك فيه، وبعدها قرر.
+                </p>
+              )}
+              {!playsOnPhone && (
                 <div className="mt-8 grid grid-cols-2 gap-4">
                   <button
                     type="button"
@@ -195,17 +235,21 @@ export function CaseRunner({
 function Verdict({
   scenario,
   correct,
+  flagged,
   nextLabel,
   onNext,
 }: {
   scenario: Scenario;
   correct: boolean;
+  flagged: number[];
   nextLabel: string;
   onNext: () => void;
 }) {
   const { right, wrong } =
     VERDICT_TITLES[scenario.kind][scenario.isScam ? "scam" : "real"];
   const title = correct ? right : wrong;
+  const parts: MessagePart[] = [scenario.sender, ...scenario.message];
+  const found = flagged.filter((at) => typeof parts[at] !== "string").length;
   const tricked = scenario.isScam && !correct;
 
   return (
@@ -237,6 +281,11 @@ function Verdict({
         )}
       </div>
 
+      {scenario.kind === "shop" && scenario.isScam && (
+        <p className="mt-4 w-fit rounded-xl border-4 border-night px-3 font-display text-xl">
+          لقيت {found} من {cluesOf(scenario).length} علامات
+        </p>
+      )}
       <ol className="mt-5 space-y-2">
         {cluesOf(scenario).map((clue, index) => (
           <li key={clue} className="flex gap-3 font-medium leading-7">

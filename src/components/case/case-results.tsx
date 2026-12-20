@@ -50,6 +50,9 @@ export function CaseResults({
       <p className="mt-4 font-display text-3xl sm:text-4xl">
         {score} من {total} نقطة
       </p>
+      {!nextDistrict && won && (
+        <p className="mt-3 text-xl font-bold">وصلت آخر أحياء المدينة!</p>
+      )}
       {nextDistrict && (
         <p className="mt-3 text-xl font-bold">
           {missing > 0

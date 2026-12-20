@@ -3,17 +3,29 @@ import type { DistrictId } from "@/lib/districts";
 /** Plain text, or text with the clue it gives away once the player answers. */
 export type MessagePart = string | { text: string; clue: string };
 
-export type Scenario = {
+export type Product =
+  "phone" | "cake" | "perfume" | "headphones" | "glasses" | "chalet";
+
+type BaseScenario = {
   id: string;
-  kind: "message" | "call";
-  /** What the player was doing when the message or call arrived. */
+  /** What the player was doing when this turned up. */
   context: string;
   sender: MessagePart;
-  message: MessagePart[];
   isScam: boolean;
   /** The one thing to remember from this case. */
   lesson: string;
 };
+
+export type ShopScenario = BaseScenario & {
+  kind: "shop";
+  product: Product;
+  /** Account, price, terms, reviews, payment. */
+  message: [MessagePart, MessagePart, MessagePart, MessagePart, MessagePart];
+};
+
+export type Scenario =
+  | (BaseScenario & { kind: "message" | "call"; message: MessagePart[] })
+  | ShopScenario;
 
 export const POINTS_PER_CASE = 20;
 
@@ -304,6 +316,181 @@ export const SCENARIOS: Partial<Record<DistrictId, Scenario[]>> = {
       isScam: true,
       lesson:
         "سكّر واتصل على رقم ولدك اللي عندك. واتفقوا في البيت على كلمة سر للطوارئ.",
+    },
+  ],
+
+  // A shop's `message` is always: account, price, terms, reviews, payment.
+  shops: [
+    {
+      id: "cheap-phone",
+      kind: "shop",
+      product: "phone",
+      context: "تدور تلفون جديد، وطلع لك هالإعلان.",
+      sender: "عالم الأجهزة",
+      message: [
+        {
+          text: "انفتح من 3 أيام، وعنده 48 ألف متابع",
+          clue: "محد يجمع 48 ألف متابع في 3 أيام. هذيل متابعين مشترينهم.",
+        },
+        {
+          text: "تلفون جديد بـ 45 د.ب بدل 420 د.ب",
+          clue: "محد يبيع بخسارة جذي. السعر هو الطعم.",
+        },
+        {
+          text: "باقي 7 دقايق وينتهي العرض!",
+          clue: "عداد عشان تستعجل. حدّث الصفحة وبيرجع من أول.",
+        },
+        {
+          text: "التعليقات مقفلة",
+          clue: "قفلها عشان ما تقرا كلام اللي انسرقوا قبلك.",
+        },
+        {
+          text: "تحويل على حساب شخصي بس",
+          clue: "إذا حولت لحساب شخص، صعب ترجع فلوسك.",
+        },
+      ],
+      isScam: true,
+      lesson: "سعر أحلى من اللازم مع تحويل لحساب شخصي؟ سكّر الصفحة.",
+    },
+    {
+      id: "date-cake",
+      kind: "shop",
+      product: "cake",
+      context: "عندك عزيمة باجر وتبي كيكة.",
+      sender: "حلويات بيت البومة",
+      message: [
+        {
+          text: "من 2019، ورقم السجل التجاري مكتوب",
+          clue: "حساب قديم، وتقدر تبحث عن رقم سجله وتتأكد.",
+        },
+        "كيكة تمر بـ 8 د.ب",
+        {
+          text: "استلام من المحل، أو توصيل بدينار",
+          clue: "له مكان تقدر تروح له.",
+        },
+        {
+          text: "«تأخروا نص ساعة بس الطعم حلو»",
+          clue: "تقييمات طبيعية، فيها الزين والشين.",
+        },
+        {
+          text: "بطاقة، أو تدفع وقت الاستلام",
+          clue: "ما تدفع إلا والكيكة في يدك.",
+        },
+      ],
+      isScam: false,
+      lesson: "المتجر الصادق تقدر توصل له، وما يخاف من التعليقات.",
+    },
+    {
+      id: "luxury-perfume",
+      kind: "shop",
+      product: "perfume",
+      context: "تبي هدية لأمك، وصديقك طرش لك هالحساب.",
+      sender: "عطور الفخامة",
+      message: [
+        {
+          text: "12 ألف متابع، و3 لايكات على كل صورة",
+          clue: "متابعين وايد وتفاعل ميت، يعني أغلبهم وهميين.",
+        },
+        "3 عطور بـ 12 د.ب",
+        {
+          text: "توصيل خلال ساعة لأي مكان في العالم",
+          clue: "وعد مستحيل.",
+        },
+        {
+          text: "«ممتاز أنصح فيه» مكررة 40 مرة",
+          clue: "نفس الكلام من حسابات مختلفة: تقييمات مزيفة.",
+        },
+        {
+          text: "عربون 5 د.ب على الخاص، والباقي بعدين",
+          clue: "مبلغ صغير عشان توافق، وبعدها يحظرك.",
+        },
+      ],
+      isScam: true,
+      lesson: "حتى لو الحساب من صديقك، افحصه بنفسك. يمكن هو بعد ما انتبه.",
+    },
+    {
+      id: "copycat-site",
+      kind: "shop",
+      product: "headphones",
+      context: "تعرف متجر سوق الواحة، وضغطت على إعلان باسمه.",
+      sender: "سوق الواحة الرسمي",
+      message: [
+        {
+          text: "souq-waha-big-sale.example",
+          clue: "الاسم مضبوط بس العنوان غير. اكتب عنوان المتجر بنفسك.",
+        },
+        "سماعات بـ 19 د.ب بدل 35 د.ب",
+        {
+          text: "ما فيه ترجيع، ولا رقم للتواصل",
+          clue: "متجر كبير بدون رقم ولا ترجيع؟ ما يصير.",
+        },
+        "تقييم 5 من 5",
+        {
+          text: "اكتب رقم البطاقة ورقمها السري (PIN)",
+          clue: "الرقم السري حق الصراف. ما فيه متجر يحتاجه أبد.",
+        },
+      ],
+      isScam: true,
+      lesson: "قبل ما تكتب بطاقتك، اقرا عنوان الموقع حرف حرف.",
+    },
+    {
+      id: "sunglasses-sale",
+      kind: "shop",
+      product: "glasses",
+      context: "الصيف ياي، وتبي نظارة شمسية.",
+      sender: "نظارات ضوى",
+      message: [
+        {
+          text: "له محل في المجمع، الطابق الأول",
+          clue: "تقدر تروح وتجرب النظارة بنفسك.",
+        },
+        {
+          text: "14 د.ب بدل 18 د.ب",
+          clue: "تخفيض معقول. مو كل تخفيض احتيال.",
+        },
+        {
+          text: "ترجيع خلال 14 يوم مع الفاتورة",
+          clue: "سياسة ترجيع واضحة ومكتوبة.",
+        },
+        {
+          text: "4.3 من 5، ويردون على الشكاوي",
+          clue: "تقييم مو كامل، وفيه أحد يرد على الناس.",
+        },
+        "بطاقة، أو نقد في المحل",
+      ],
+      isScam: false,
+      lesson: "التخفيض بروحه مو علامة احتيال. شوف الصورة كاملة.",
+    },
+    {
+      id: "eid-chalet",
+      kind: "shop",
+      product: "chalet",
+      context: "تبي تحجز شاليه للأهل في العيد.",
+      sender: "شاليهات الساحل",
+      message: [
+        {
+          text: "الحساب غيّر اسمه 4 مرات",
+          clue: "كل ما انكشف غيّر اسمه وبدأ من جديد.",
+        },
+        {
+          text: "3 غرف على البحر بـ 15 د.ب في العيد",
+          clue: "في العيد الأسعار تزيد، ما تنزل.",
+        },
+        {
+          text: "ما تقدر تشوفه قبل، فيه ناس داخل",
+          clue: "عذر عشان ما تعرف إن الشاليه مو له.",
+        },
+        {
+          text: "«دفعت وما لقيت أحد!»",
+          clue: "واحد انسرق قبلك. دايماً اقرا التعليقات السلبية.",
+        },
+        {
+          text: "حول المبلغ كامل الحين عشان نثبت الحجز",
+          clue: "كل المبلغ، والحين، وقبل ما تشوف شي.",
+        },
+      ],
+      isScam: true,
+      lesson: "لا تدفع إيجار مكان ما شفته ولا تأكدت منو صاحبه.",
     },
   ],
 };
