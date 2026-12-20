@@ -140,7 +140,7 @@ body {
   }
 
   &[data-lit="true"],
-  &:hover {
+  &:not([data-locked]):hover {
     .building-windows {
       fill: #ffe08a;
     }

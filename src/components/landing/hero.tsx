@@ -6,6 +6,7 @@ import {
   useScroll,
   useTransform,
 } from "motion/react";
+import Link from "next/link";
 import { useRef, type CSSProperties, type ReactNode } from "react";
 import { Chase } from "@/components/landing/chase";
 import { Owl } from "@/components/owl";
@@ -79,9 +80,9 @@ export function Hero({ city }: { city: ReactNode }) {
               <h1 className="comic-outline font-display text-[clamp(4rem,11vw,10rem)] leading-[0.85]">
                 مدينة <span className="block text-danger">الاحتيال</span>
               </h1>
-              <a href="#districts" className="comic-button mt-8 bg-warning">
+              <Link href="/city" className="comic-button mt-8 bg-warning">
                 ادخل المدينة
-              </a>
+              </Link>
             </div>
             <div className="relative w-56 shrink-0 md:w-[min(30vw,26rem)]">
               <p className="speech-bubble absolute -top-16 left-1/2 w-max max-w-64 -translate-x-1/2 md:-top-24">
