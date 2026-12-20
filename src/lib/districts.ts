@@ -41,7 +41,7 @@ export const DISTRICTS: District[] = [
     hook: "خصم 90٪ على بضاعة ما بتوصلك.",
     briefing:
       "كل شي هني رخيص زيادة عن اللزوم. ثعلوب فاتح نص المحلات، فلا تدفع قبل ما تتأكد.",
-    pointsToUnlock: 250,
+    pointsToUnlock: 200,
     color: "#ffb84d",
     wall: "#a8401f",
   },

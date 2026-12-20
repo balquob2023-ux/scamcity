@@ -19,12 +19,12 @@ export function CityMap() {
 
   return (
     <main className="flex min-h-svh flex-col bg-night md:h-svh md:min-h-160">
-      <header className="z-20 flex items-center justify-between gap-4 border-b-4 border-line px-5 py-3">
-        <Link href="/" className="font-display text-2xl sm:text-3xl" dir="ltr">
+      <header className="z-20 flex items-center justify-between gap-3 border-b-4 border-line px-4 py-3 whitespace-nowrap sm:px-5">
+        <Link href="/" className="font-display text-xl sm:text-3xl" dir="ltr">
           ScamCity
         </Link>
-        <h1 className="font-display text-2xl sm:text-4xl">خريطة المدينة</h1>
-        <p className="rounded-full border-4 border-warning px-4 font-display text-xl text-warning">
+        <h1 className="font-display text-xl sm:text-4xl">خريطة المدينة</h1>
+        <p className="rounded-full border-4 border-warning px-3 font-display text-lg text-warning sm:px-4 sm:text-xl">
           {points} نقطة
         </p>
       </header>

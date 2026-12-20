@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { CaseResults } from "@/components/case/case-results";
+import { PhoneCall } from "@/components/case/phone-call";
 import { PhoneMessage } from "@/components/case/phone-message";
 import { Fox } from "@/components/fox";
 import { Owl } from "@/components/owl";
@@ -20,6 +21,17 @@ function focusOnMount(element: HTMLElement | null) {
   element?.focus();
 }
 
+const VERDICT_TITLES = {
+  message: {
+    scam: { right: "كشفته!", wrong: "صادك ثعلوب!" },
+    real: { right: "صح، هذي صادقة", wrong: "هذي كانت صادقة" },
+  },
+  call: {
+    scam: { right: "سكّرته في وجهه!", wrong: "صادك ثعلوب!" },
+    real: { right: "صح، مكالمة عادية", wrong: "سكّرت على مكالمة صادقة" },
+  },
+};
+
 function cluesOf(scenario: Scenario) {
   const parts: MessagePart[] = [scenario.sender, ...scenario.message];
   return parts.flatMap((part) => (typeof part === "string" ? [] : [part.clue]));
@@ -35,10 +47,13 @@ export function CaseRunner({
   // One entry per answered case: was the player right?
   const [results, setResults] = useState<boolean[]>([]);
   const [index, setIndex] = useState(0);
+  // How many lines of the current call the player has listened to.
+  const [heard, setHeard] = useState(0);
 
   const score = results.filter(Boolean).length * POINTS_PER_CASE;
   const scenario = scenarios[index];
   const answered = results.length > index;
+  const isCall = scenario?.kind === "call";
   const isLast = index === scenarios.length - 1;
 
   function answer(saysScam: boolean) {
@@ -46,14 +61,22 @@ export function CaseRunner({
     setResults([...results, saysScam === scenario.isScam]);
   }
 
+  /** Staying on the line after the last sentence means trusting the caller. */
+  function listen() {
+    if (heard < scenario.message.length) setHeard(heard + 1);
+    else answer(false);
+  }
+
   function next() {
     if (isLast) saveScore(district.id, score);
     setIndex(index + 1);
+    setHeard(0);
   }
 
   function restart() {
     setResults([]);
     setIndex(0);
+    setHeard(0);
   }
 
   return (
@@ -90,12 +113,23 @@ export function CaseRunner({
       </header>
 
       {scenario ? (
-        <div className="mx-auto grid w-full max-w-6xl flex-1 items-center gap-8 px-5 py-8 md:grid-cols-2 md:gap-14">
-          <PhoneMessage
-            key={scenario.id}
-            scenario={scenario}
-            revealed={answered}
-          />
+        <div className="mx-auto grid w-full max-w-6xl flex-1 content-center items-center gap-8 px-5 py-8 md:grid-cols-2 md:gap-14">
+          {scenario.kind === "call" ? (
+            <PhoneCall
+              key={scenario.id}
+              scenario={scenario}
+              heard={heard}
+              revealed={answered}
+              onListen={listen}
+              onHangUp={() => answer(true)}
+            />
+          ) : (
+            <PhoneMessage
+              key={scenario.id}
+              scenario={scenario}
+              revealed={answered}
+            />
+          )}
 
           {answered ? (
             <Verdict
@@ -106,7 +140,10 @@ export function CaseRunner({
               onNext={next}
             />
           ) : (
-            <section key={`${scenario.id}-question`}>
+            <section
+              key={`${scenario.id}-question`}
+              className={isCall ? "order-first md:order-none" : undefined}
+            >
               <p className="font-display text-2xl text-warning">
                 القضية {index + 1} من {scenarios.length}
               </p>
@@ -114,27 +151,32 @@ export function CaseRunner({
               <h1
                 ref={focusOnMount}
                 tabIndex={-1}
-                className="mt-6 font-display text-5xl leading-none outline-none sm:text-7xl"
+                className="mt-4 font-display text-5xl leading-none outline-none sm:mt-6 sm:text-7xl"
               >
-                احتيال ولا حقيقي؟
+                {isCall ? "تكمل ولا تسكّر؟" : "احتيال ولا حقيقي؟"}
               </h1>
-              <div className="mt-8 grid grid-cols-2 gap-4">
-                <button
-                  type="button"
-                  className="comic-button cursor-pointer bg-danger px-2!"
-                  onClick={() => answer(true)}
-                >
-                  احتيال
-                </button>
-                <button
-                  type="button"
-                  className="comic-button cursor-pointer bg-safe px-2!"
-                  onClick={() => answer(false)}
-                >
-                  حقيقي
-                </button>
-              </div>
-              <Owl mood="welcome" className="mx-auto mt-8 hidden w-52 md:block" />
+              {!isCall && (
+                <div className="mt-8 grid grid-cols-2 gap-4">
+                  <button
+                    type="button"
+                    className="comic-button cursor-pointer bg-danger px-2!"
+                    onClick={() => answer(true)}
+                  >
+                    احتيال
+                  </button>
+                  <button
+                    type="button"
+                    className="comic-button cursor-pointer bg-safe px-2!"
+                    onClick={() => answer(false)}
+                  >
+                    حقيقي
+                  </button>
+                </div>
+              )}
+              <Owl
+                mood="welcome"
+                className="mx-auto mt-8 hidden w-52 md:block"
+              />
             </section>
           )}
         </div>
@@ -161,13 +203,9 @@ function Verdict({
   nextLabel: string;
   onNext: () => void;
 }) {
-  const title = correct
-    ? scenario.isScam
-      ? "كشفته!"
-      : "صح، هذي صادقة"
-    : scenario.isScam
-      ? "صادك ثعلوب!"
-      : "هذي كانت صادقة";
+  const { right, wrong } =
+    VERDICT_TITLES[scenario.kind][scenario.isScam ? "scam" : "real"];
+  const title = correct ? right : wrong;
   const tricked = scenario.isScam && !correct;
 
   return (

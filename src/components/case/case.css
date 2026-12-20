@@ -71,7 +71,7 @@
   border-radius: 0.3rem;
   background: var(--color-warning);
   padding: 0.1rem 0.25rem;
-  color: inherit;
+  color: var(--color-night);
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
 }
@@ -112,6 +112,85 @@
   animation: case-verdict 260ms ease-out;
 }
 
+.case-call {
+  background: #241a5e;
+  padding-bottom: 1.1rem;
+  color: var(--color-ink);
+
+  .case-phone[data-tone] & {
+    padding-bottom: 5.5rem;
+  }
+
+  .case-stamp {
+    background: var(--color-ink);
+  }
+}
+
+.case-caller {
+  display: grid;
+  place-items: center;
+  width: 4.2rem;
+  height: 4.2rem;
+  margin-inline: auto;
+  border: 4px solid var(--color-night);
+  border-radius: 50%;
+  background: #ff9ed2;
+  color: var(--color-night);
+
+  &[data-ringing] {
+    animation: case-ring 900ms ease-out infinite;
+  }
+}
+
+.case-line {
+  width: fit-content;
+  max-width: 94%;
+  border: 3px solid var(--color-night);
+  border-radius: 0.3rem 1.1rem 1.1rem;
+  background: #fff;
+  padding: 0.35rem 0.8rem;
+  color: var(--color-night);
+  font-weight: 500;
+  line-height: 1.8;
+  animation: case-verdict 220ms ease-out;
+}
+
+.case-call-button {
+  flex: 1;
+  cursor: pointer;
+  border: 4px solid var(--color-night);
+  border-radius: 99px;
+  padding: 0.25rem 0.6rem;
+  color: var(--color-night);
+  font-family: var(--font-lalezar), sans-serif;
+  font-size: 1.6rem;
+
+  &:hover {
+    filter: brightness(1.12);
+  }
+
+  &:focus-visible {
+    outline: 4px solid var(--color-ink);
+    outline-offset: 3px;
+  }
+}
+
+@keyframes case-ring {
+  0% {
+    box-shadow: 0 0 0 0 #ff9ed2;
+    transform: rotate(-10deg);
+  }
+  25% {
+    transform: rotate(10deg);
+  }
+  50% {
+    transform: none;
+  }
+  100% {
+    box-shadow: 0 0 0 1.6rem transparent;
+  }
+}
+
 /* Fox legs swing with --stride; he stands still here */
 .case-still {
   --stride: 0;
@@ -149,6 +228,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .case-phone,
+  .case-caller,
+  .case-line,
   .case-stamp,
   .case-verdict {
     animation: none;

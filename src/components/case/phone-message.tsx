@@ -1,23 +1,5 @@
-import type { MessagePart, Scenario } from "@/lib/scenarios";
-
-function Part({
-  part,
-  number,
-  revealed,
-}: {
-  part: MessagePart;
-  number: number;
-  revealed: boolean;
-}) {
-  if (typeof part === "string") return part;
-  if (!revealed) return <bdi>{part.text}</bdi>;
-  return (
-    <mark className="case-clue">
-      <span className="case-number me-1">{number}</span>
-      <bdi>{part.text}</bdi>
-    </mark>
-  );
-}
+import { CluePart, clueNumberAt } from "@/components/case/clue-part";
+import type { Scenario } from "@/lib/scenarios";
 
 /** The phone with the message. Clues are numbered once `revealed`. */
 export function PhoneMessage({
@@ -28,10 +10,6 @@ export function PhoneMessage({
   revealed: boolean;
 }) {
   const parts = [scenario.sender, ...scenario.message];
-  // Clues are numbered in reading order, starting with the sender.
-  const numberAt = (position: number) =>
-    parts.slice(0, position + 1).filter((part) => typeof part !== "string")
-      .length;
 
   return (
     <div
@@ -47,19 +25,19 @@ export function PhoneMessage({
             ؟
           </span>
           <p className="text-lg font-bold">
-            <Part
+            <CluePart
               part={scenario.sender}
-              number={numberAt(0)}
+              number={clueNumberAt(parts, 0)}
               revealed={revealed}
             />
           </p>
         </div>
         <p className="case-bubble">
           {scenario.message.map((part, index) => (
-            <Part
+            <CluePart
               key={index}
               part={part}
-              number={numberAt(index + 1)}
+              number={clueNumberAt(parts, index + 1)}
               revealed={revealed}
             />
           ))}
